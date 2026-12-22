@@ -13,7 +13,8 @@ const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') || 7) || 7;
 const shot = params.get('shot');
 
-let race = createRace(seed);
+let difficulty = 1;
+let race = createRace(seed, difficulty);
 let paused = false;
 let camera = { x: race.player.x, y: race.player.y };
 const keys = new Set();
@@ -30,7 +31,7 @@ resize();
 function announce(text) { status.textContent = text; }
 
 function newRace(autoStart = false) {
-  race = createRace(seed);
+  race = createRace(seed, difficulty);
   paused = false;
   camera = { x: race.player.x, y: race.player.y };
   if (autoStart) startCountdown(race);
@@ -53,7 +54,12 @@ window.addEventListener('keydown', (event) => {
   initAudio();
   if (event.repeat) return;
   keys.add(event.code);
-  if (event.code === 'Enter' && race.phase === 'title') { sfx.click(); newRace(true); }
+  if (race.phase === 'title' && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
+    difficulty = Number(event.code.slice(-1)) - 1;
+    race = createRace(seed, difficulty);
+    sfx.click();
+  }
+  else if (event.code === 'Enter' && race.phase === 'title') { sfx.click(); newRace(true); }
   else if (event.code === 'KeyR' && race.phase !== 'title') { sfx.click(); newRace(true); }
   else if (event.code === 'KeyP' && (race.phase === 'race' || race.phase === 'countdown')) paused = !paused;
   else if (event.code === 'KeyM') setMuted(!muted);

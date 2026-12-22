@@ -23,7 +23,13 @@ const ACCEL = 360;
 const BRAKE = 560;
 const REVERSE = 130;
 
-export function createRace(seed = 1) {
+export const DIFFICULTIES = [
+  { name: 'ROOKIE', skill: 0.94 },
+  { name: 'PRO', skill: 1.0 },
+  { name: 'LEGEND', skill: 1.06 },
+];
+
+export function createRace(seed = 1, difficulty = 1) {
   const rand = seededRandom(seed * 7919 + 13);
   const karts = RACERS.map((r, i) => {
     // Starting grid: two columns behind the start line, player in P5 —
@@ -39,7 +45,7 @@ export function createRace(seed = 1) {
       lap: 1, lapStart: 0, bestLap: null, finished: false, finishTime: null,
       item: null, itemTimer: 0, boost: 0, star: 0, spin: 0, spinDir: 1,
       drift: 0, driftDir: 0, driftCharge: 0, offTrack: false, wrongWay: 0,
-      skill: i === 0 ? 1 : 0.855 + rand() * 0.075,
+      skill: i === 0 ? 1 : (0.855 + rand() * 0.075) * DIFFICULTIES[difficulty].skill,
       laneBias: (rand() - 0.5) * 74, lanePhase: rand() * Math.PI * 2,
       aiItemDelay: 1 + rand() * 3, place: slot + 1, bumpCooldown: 0,
     };
@@ -49,7 +55,7 @@ export function createRace(seed = 1) {
     phase: 'title',           // title | countdown | race | finished
     countdown: 0, time: 0, karts, player: karts[0],
     rockets: [], oils: [], particles: [], banners: [],
-    rand, seed, cameraShake: 0, events: [],
+    rand, seed, difficulty, cameraShake: 0, events: [],
   };
 }
 

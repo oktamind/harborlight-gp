@@ -117,6 +117,21 @@ function buildBackdrop() {
   ctx.fillStyle = '#17324a';
   ctx.fillRect(-9, -TRACK_WIDTH / 2 - 58, 18, 46);
   ctx.fillRect(-9, TRACK_WIDTH / 2 + 12, 18, 46);
+  // Start gantry banner spanning the track.
+  ctx.fillStyle = '#17324a';
+  ctx.fillRect(-16, -TRACK_WIDTH / 2 - 40, 32, TRACK_WIDTH + 80);
+  for (let i = 0; i < 14; i++) {
+    ctx.fillStyle = i % 2 ? '#ffffff' : '#111111';
+    ctx.fillRect(-16, -TRACK_WIDTH / 2 - 40 + i * ((TRACK_WIDTH + 80) / 14), 9, (TRACK_WIDTH + 80) / 14);
+    ctx.fillStyle = i % 2 ? '#111111' : '#ffffff';
+    ctx.fillRect(7, -TRACK_WIDTH / 2 - 40 + i * ((TRACK_WIDTH + 80) / 14), 9, (TRACK_WIDTH + 80) / 14);
+  }
+  ctx.save();
+  ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = '#ffd166'; ctx.font = `900 25px ${FONT}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('HARBORLIGHT GP', 0, 0);
+  ctx.restore();
   ctx.restore();
 
   // Boost pads: glowing chevrons.
@@ -391,9 +406,18 @@ function drawTitle(ctx, race, time) {
   ctx.fillText('SPACE — use item        P pause · M mute · R restart', VIEW.width / 2, 528);
   ctx.fillStyle = '#4cc9f0'; ctx.font = `800 20px ${FONT}`;
   ctx.fillText('Grab ? boxes: BOOST · ROCKET · OIL · STAR shield', VIEW.width / 2, 564);
+  ctx.font = `900 21px ${FONT}`;
+  ['1 ROOKIE', '2 PRO', '3 LEGEND'].forEach((label, i) => {
+    const x = VIEW.width / 2 - 190 + i * 190;
+    const active = race.difficulty === i;
+    ctx.fillStyle = active ? '#ffd166' : 'rgba(255,255,255,0.16)';
+    rounded(ctx, x - 78, 606, 156, 38, 12); ctx.fill();
+    ctx.fillStyle = active ? '#17324a' : '#ffffff';
+    ctx.fillText(label, x, 632);
+  });
   if (Math.sin(time * 4) > -0.25) {
     ctx.font = `900 34px ${FONT}`; ctx.fillStyle = '#ffd166';
-    ctx.fillText('PRESS ENTER OR CLICK TO RACE', VIEW.width / 2, 652);
+    ctx.fillText('PRESS ENTER OR CLICK TO RACE', VIEW.width / 2, 692);
   }
 }
 
